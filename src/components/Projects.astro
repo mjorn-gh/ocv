@@ -88,10 +88,15 @@ const projects = await getProjects();
 		flex-direction: column;
 		overflow: hidden;
 		border-radius: 20px;
-		transition: translate 0.3s ease;
+		/* Between the timeline and the hero strip; hovering lifts it to the top. */
+		--lift: 0.75;
+		transition:
+			translate 0.3s ease,
+			box-shadow 0.3s ease;
 	}
 
 	.card:has(.link:hover) {
+		--lift: 1;
 		translate: 0 -4px;
 	}
 

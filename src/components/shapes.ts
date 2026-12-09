@@ -23,6 +23,20 @@ const circle = (cx: number, cy: number, r: number): Piece => ({
 	scale: r / 12,
 });
 
+// A logo piece fills about 30% of its grid's width; a circle fills all of it.
+const FILL = { cap: 0.3, kite: 0.3, circle: 1 };
+// Visible sizes, in stage pixels, that count as furthest back and closest.
+const FAR_SIZE = 20;
+const NEAR_SIZE = 360;
+
+/** How close a piece is, from its visible size: 0 = small and far back,
+ *  1 = large and close. */
+export const nearness = (p: Piece) => {
+	const size = p.scale * 24 * FILL[p.shape];
+	const t = Math.log(size / FAR_SIZE) / Math.log(NEAR_SIZE / FAR_SIZE);
+	return Math.min(1, Math.max(0, t));
+};
+
 /** Small, blurred pieces far behind everything. */
 export const farPieces: Piece[] = [
 	{ shape: 'cap', x: 600, y: 170, scale: 3.5, rotate: -30 },
@@ -32,7 +46,8 @@ export const farPieces: Piece[] = [
 	circle(900, 1870, 36),
 ];
 
-/** Large shaded pieces in front of the glow, behind the glass. */
+/** Large shaded pieces in front of the glow, behind the glass; the bigger
+ *  one is, the closer it looks. */
 export const nearPieces: Piece[] = [
 	{ shape: 'kite', x: -250, y: 600, scale: 16 },
 	{ shape: 'cap', x: -399, y: 1513, scale: 46, rotate: -35 },
@@ -44,6 +59,13 @@ export const nearPieces: Piece[] = [
 	circle(150, 2600, 120),
 	circle(700, 2070, 170),
 	{ shape: 'kite', x: 960, y: 2420, scale: 12, rotate: 15 },
+];
+
+/** A few out-of-focus pieces in front of the content, at its edges. */
+export const frontPieces: Piece[] = [
+	{ shape: 'kite', x: 1060, y: 1080, scale: 26, rotate: 25 },
+	{ shape: 'cap', x: 60, y: 1340, scale: 16, rotate: -20 },
+	circle(40, 2950, 64),
 ];
 
 /** Soft light spots: centre x/y, radius. */
