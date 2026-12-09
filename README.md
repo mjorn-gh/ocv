@@ -59,4 +59,4 @@ integrations/
 public/          favicons, manifest, CNAME
 ```
 
-The site follows the visitor's light or dark preference, and a toggle in the header stores their choice. Background shapes are static. Only the hero logo moves, and it stays still when the system asks for reduced motion.
+The site follows the visitor's light or dark preference, and a toggle in the header stores their choice. Background shapes drift slightly on scroll and the hero logo moves; both stay still when the system asks for reduced motion.
