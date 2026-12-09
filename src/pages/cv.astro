@@ -2,9 +2,11 @@
 import '@fontsource-variable/hanken-grotesk';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
+import { Image } from 'astro:assets';
 import { getCareer, getLanguages, getSkills } from '../lib/content';
 import Logo from '../components/Logo.astro';
 import { profile } from '../data/profile';
+import portrait from '../assets/Hemd_Right_noBG.png';
 
 const career = await getCareer();
 const skills = await getSkills();
@@ -26,14 +28,24 @@ const built = new Date().toLocaleDateString('en-GB', { month: 'long', year: 'num
 			<div class="mark"><Logo explode={1} /></div>
 
 			<header class="head">
-				<span class="eyebrow">Curriculum Vitae · {profile.role}</span>
-				<h1>{profile.name}</h1>
+				<div class="id">
+					<div class="who">
+						<span class="eyebrow">Curriculum Vitae · {profile.role}</span>
+						<h1>{profile.name}</h1>
+						<div class="facts">
+							<span>{profile.location}</span>
+							<span>Born {profile.born}</span>
+						</div>
+					</div>
+					<div class="portrait">
+						<Image src={portrait} alt={profile.name} width={600} format="webp" quality={85} />
+					</div>
+				</div>
 				<div class="contact">
 					<a href={`mailto:${profile.links.email}`}>{profile.links.email}</a>
 					<a href={profile.links.site}>{strip(profile.links.site)}</a>
 					<a href={profile.links.linkedin}>{strip(profile.links.linkedin)}</a>
 					<a href={profile.links.github}>{strip(profile.links.github)}</a>
-					<span>{profile.location}</span>
 				</div>
 			</header>
 
@@ -87,7 +99,6 @@ const built = new Date().toLocaleDateString('en-GB', { month: 'long', year: 'num
 			</section>
 
 			<footer class="foot">
-				<span>Generated from {strip(profile.links.site)}</span>
 				<span>{built}</span>
 			</footer>
 		</main>
@@ -201,12 +212,53 @@ const built = new Date().toLocaleDateString('en-GB', { month: 'long', year: 'num
 		color: var(--strong);
 	}
 
+	.id {
+		display: flex;
+		align-items: center;
+		gap: 22px;
+	}
+
+	.who {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+
+	/* The photo is a wide shot on a transparent background; it is scaled and
+	   shifted so the circle frames the head and shoulders. */
+	/* Sits at the right edge, over part of the decorative logo mark. */
+	.portrait {
+		position: relative;
+		flex: none;
+		margin-left: auto;
+		width: 128px;
+		height: 128px;
+		overflow: hidden;
+		border-radius: 50%;
+		background: var(--card);
+		border: 1px solid var(--card-border);
+	}
+
+	.portrait img {
+		position: absolute;
+		top: -3%;
+		left: -80%;
+		width: 258%;
+		height: auto;
+		max-width: none;
+	}
+
+	.facts,
 	.contact {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 6px 22px;
 		font-family: var(--mono);
 		font-size: 12px;
+	}
+
+	.facts {
+		color: var(--muted);
 	}
 
 	.block {

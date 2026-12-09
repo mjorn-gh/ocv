@@ -13,6 +13,8 @@ import { profile } from '../data/profile';
 		<div class="cell">
 			<span class="eyebrow label">Based in</span>
 			<span class="place">{profile.location}</span>
+			<span class="eyebrow label follow">Born</span>
+			<span class="place">{profile.born}</span>
 		</div>
 		<div class="cell about">
 			<span class="eyebrow label">About</span>
@@ -93,6 +95,10 @@ import { profile } from '../data/profile';
 	.label {
 		font-size: 11px;
 		letter-spacing: 0.08em;
+	}
+
+	.follow {
+		margin-top: 14px;
 	}
 
 	.place {
