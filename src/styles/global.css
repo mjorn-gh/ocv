@@ -19,6 +19,7 @@
 	--drop: rgb(4 6 10 / 0.6);
 	--glow: rgb(232 214 194 / 0.18);
 	--far-opacity: 0.45;
+	--front-opacity: 0.9;
 	--accent: #e8d6c2;
 	--on-accent: #171c26;
 
@@ -46,6 +47,7 @@
 		--drop: rgb(63 72 95 / 0.3);
 		--glow: #fbf6ef;
 		--far-opacity: 0.16;
+	--front-opacity: 0.75;
 		--accent: #3f485f;
 		--on-accent: #ede2d4;
 	}
@@ -70,6 +72,7 @@
 	--drop: rgb(63 72 95 / 0.3);
 	--glow: #fbf6ef;
 	--far-opacity: 0.16;
+	--front-opacity: 0.75;
 	--accent: #3f485f;
 	--on-accent: #ede2d4;
 }
@@ -112,12 +115,15 @@ p {
 	border-radius: 24px;
 	background: var(--glass);
 	/* Unprefixed last: the minifier keeps only the final declaration. */
-	-webkit-backdrop-filter: blur(28px) saturate(150%);
-	backdrop-filter: blur(28px) saturate(150%);
+	-webkit-backdrop-filter: blur(64px) saturate(150%);
+	backdrop-filter: blur(64px) saturate(150%);
 	border: 1px solid var(--glass-border);
+	/* Elevation: 1 floats highest; lower panels cast shorter, tighter
+	   shadows so they read as closer to the background. */
+	--lift: 1;
 	box-shadow:
 		inset 0 1px 0 var(--glass-hi),
-		0 30px 60px var(--shadow);
+		0 calc(var(--lift) * 50px) calc(var(--lift) * 120px) var(--shadow);
 }
 
 .mono {

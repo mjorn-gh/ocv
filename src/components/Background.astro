@@ -1,11 +1,18 @@
 ---
-// Decorative layer behind the page: light spots, blurred far pieces and
-// shaded near pieces. It is static; only the hero logo moves.
-import { farPieces, glows, nearPieces, pieces, type Piece } from './shapes';
+// Decorative layers around the page: light spots, blurred far pieces, shaded
+// near pieces at several depths and out-of-focus pieces in front. On scroll
+// the glass and content move with the page while every piece lags behind
+// it: the smaller (further back) the piece, the more (parallax).
+import { farPieces, frontPieces, glows, nearPieces, nearness, pieces, type Piece } from './shapes';
 
 // Positions and sizes are authored on a 1280px-wide stage. Horizontally they
 // scale with the viewport (cqw) so wide screens get decoration up to the
 // edges; sizes grow by at most 25% so pieces don't balloon.
+// Share of the scroll the furthest and the closest piece lag behind.
+const FAR_LAG = 0.3;
+const NEAR_LAG = 0.1;
+// Even the biggest pieces sit well behind the glass: depth tops out here.
+const MAX_DEPTH = 0.65;
 const STAGE = 1280;
 const x = (px: number) => `${(px / STAGE) * 100}cqw`;
 const size = (px: number) => `clamp(${px}px, ${(px / STAGE) * 100}cqw, ${px * 1.25}px)`;
@@ -16,6 +23,8 @@ const style = (p: Piece) =>
 		`top:${p.y}px`,
 		`width:${size(p.scale * 24)}`,
 		`--rotate:${p.rotate ?? 0}deg`,
+		`--depth:${(nearness(p) * MAX_DEPTH).toFixed(2)}`,
+		`--speed:${(FAR_LAG - (FAR_LAG - NEAR_LAG) * nearness(p)).toFixed(3)}`,
 	].join(';');
 ---
 
@@ -55,7 +64,42 @@ const style = (p: Piece) =>
 			))
 		}
 	</div>
+	<div class="stage front">
+		{
+			frontPieces.map((p, i) => (
+				<svg class="piece" viewBox="0 0 24 24" style={style(p)}>
+					<defs>
+						<linearGradient id={`front-${i}`} x1="0" y1="0" x2="1" y2="1">
+							<stop offset="0" style="stop-color: var(--s1)" />
+							<stop offset="0.55" style="stop-color: var(--s2)" />
+							<stop offset="1" style="stop-color: var(--s3)" />
+						</linearGradient>
+					</defs>
+					{p.shape === 'circle' ? (
+						<circle cx="12" cy="12" r="12" fill={`url(#front-${i})`} />
+					) : (
+						<path d={pieces[p.shape]} fill={`url(#front-${i})`} />
+					)}
+				</svg>
+			))
+		}
+	</div>
 </div>
+
+<script>
+	// Publish the scroll offset as --scroll; the CSS turns it into a small
+	// drift per layer. Skipped when the visitor prefers reduced motion.
+	const layer = document.querySelector<HTMLElement>('.background');
+	if (layer && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		let frame = 0;
+		const update = () => {
+			frame = 0;
+			layer.style.setProperty('--scroll', String(scrollY));
+		};
+		addEventListener('scroll', () => (frame ||= requestAnimationFrame(update)), { passive: true });
+		update();
+	}
+</script>
 
 <style>
 	.background {
@@ -77,12 +121,18 @@ const style = (p: Piece) =>
 		container-type: inline-size;
 	}
 
+	/* Parallax: --speed is the share of the scroll a layer lags behind the
+	   page, which itself moves with the glass. Pieces get theirs from their
+	   size (inline style); the light spots sit furthest back. */
 	.glow,
 	.piece {
 		position: absolute;
+		translate: 0 calc(var(--scroll, 0) * var(--speed, 0) * 1px);
+		will-change: translate;
 	}
 
 	.glow {
+		--speed: 0.3;
 		aspect-ratio: 1;
 		border-radius: 50%;
 		background: radial-gradient(closest-side, var(--glow), transparent);
@@ -95,20 +145,36 @@ const style = (p: Piece) =>
 		rotate: var(--rotate);
 	}
 
+	/* Depth of field: the further back a piece sits, the more it is blurred
+	   and faded and the shorter its shadow. */
 	.far {
 		fill: var(--s2);
 		opacity: var(--far-opacity);
-		filter: blur(4px);
+		filter: blur(10px);
 	}
 
 	.near {
-		filter: drop-shadow(0 14px 22px var(--drop));
+		opacity: calc(0.35 + var(--depth) * 0.65);
+		filter: blur(calc(1.5px + (1 - var(--depth)) * 6px))
+			drop-shadow(0 calc(6px + var(--depth) * 28px) calc(10px + var(--depth) * 40px) var(--drop));
+	}
+
+	/* In front of the content: painted above it, heavily out of focus and
+	   faded so text behind stays readable. */
+	.front {
+		z-index: 1;
+	}
+
+	.front .piece {
+		opacity: var(--front-opacity);
+		filter: blur(16px);
 	}
 
 	/* On narrow screens the stage is cropped to its centre; drop the small
 	   far pieces so they don't crowd the content. */
 	@media (max-width: 720px) {
-		.far {
+		.far,
+		.front {
 			display: none;
 		}
 	}
